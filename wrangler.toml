@@ -1,0 +1,13 @@
+name = "spokane-asbestos-testing"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-07"
+
+[env.production.vars]
+CLOUDFLARE_ACCOUNT_ID = "65dd47c64bb53a48f80acf72f4ce6ce9"
+ENQUIRY_NOTIFICATION_FROM = "notifications@spokane-asbestos-testing.com"
+ENQUIRY_NOTIFICATION_TO = "ssegu2@gmail.com"
+
+[[env.production.d1_databases]]
+binding = "ENQUIRIES_DB"
+database_name = "spokane-enquiries"
+database_id = "8c941169-1f2c-4565-8012-ef0a775e7d35"
