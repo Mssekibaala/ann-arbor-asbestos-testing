@@ -209,10 +209,6 @@ async function sendEnquiryNotification(env, enquiryId, reason, propertyType) {
 }
 
 export async function onRequestPost({ request, env }) {
-  console.log("Enquiry runtime bindings:", {
-    hasDatabase: Boolean(env.ENQUIRIES_DB),
-    hasTurnstileSecret: Boolean(env.TURNSTILE_SECRET_KEY)
-  });
   if (!env.ENQUIRIES_DB) {
     return jsonResponse(
       { success: false, message: "The enquiry service is temporarily unavailable." },
