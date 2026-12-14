@@ -5,7 +5,6 @@ compatibility_date = "2026-12-07"
 [env.production.vars]
 CLOUDFLARE_ACCOUNT_ID = "65dd47c64bb53a48f80acf72f4ce6ce9"
 ENQUIRY_NOTIFICATION_FROM = "notifications@ann-arbor-asbestos-testing.com"
-ENQUIRY_NOTIFICATION_TO = "ssegu2@gmail.com"
 VOICE_AGENT_BASE_URL = "https://rank-and-rent-voice-agent.onrender.com"
 VOICE_AGENT_HANDOFF_ENABLED = "false"
 
@@ -13,3 +12,7 @@ VOICE_AGENT_HANDOFF_ENABLED = "false"
 binding = "ENQUIRIES_DB"
 database_name = "ann-arbor-enquiries"
 database_id = "622286b8-28f8-4f16-b722-51fe056a0abc"
+
+[[env.production.kv_namespaces]]
+binding = "PORTFOLIO_CONFIG"
+id = "53069251f6ca424489ea81154bdb8bee"

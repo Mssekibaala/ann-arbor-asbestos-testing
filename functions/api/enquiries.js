@@ -129,14 +129,44 @@ async function verifyTurnstile(token, secret, hostname) {
   );
 }
 
+function isValidNotificationEmail(value) {
+  return (
+    typeof value === "string" &&
+    value.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+  );
+}
+
+async function resolveEnquiryNotificationRecipient(env) {
+  if (!env.PORTFOLIO_CONFIG) {
+    throw new Error(
+      "Central portfolio configuration binding is unavailable."
+    );
+  }
+
+  const recipient = cleanString(
+    await env.PORTFOLIO_CONFIG.get("ENQUIRY_NOTIFICATION_TO")
+  );
+
+  if (!isValidNotificationEmail(recipient)) {
+    throw new Error(
+      "Central enquiry notification recipient is missing or invalid."
+    );
+  }
+
+  return recipient;
+}
+
 async function sendEnquiryNotification(env, enquiryId, reason, propertyType) {
   let notificationStatus = "failed";
 
   try {
+    const notificationRecipient =
+      await resolveEnquiryNotificationRecipient(env);
+
     if (
       !env.CLOUDFLARE_ACCOUNT_ID ||
       !env.CLOUDFLARE_EMAIL_API_TOKEN ||
-      !env.ENQUIRY_NOTIFICATION_TO ||
       !env.ENQUIRY_NOTIFICATION_FROM
     ) {
       throw new Error("Email notification configuration is incomplete.");
@@ -152,7 +182,7 @@ async function sendEnquiryNotification(env, enquiryId, reason, propertyType) {
         },
         body: JSON.stringify({
           from: env.ENQUIRY_NOTIFICATION_FROM,
-          to: [env.ENQUIRY_NOTIFICATION_TO],
+          to: [notificationRecipient],
           subject: "New website enquiry received",
           text: [
             "A new website enquiry has been saved.",
@@ -170,10 +200,10 @@ async function sendEnquiryNotification(env, enquiryId, reason, propertyType) {
     const result = await response.json();
 
     const delivered = Array.isArray(result?.result?.delivered)
-      && result.result.delivered.includes(env.ENQUIRY_NOTIFICATION_TO);
+      && result.result.delivered.includes(notificationRecipient);
 
     const queued = Array.isArray(result?.result?.queued)
-      && result.result.queued.includes(env.ENQUIRY_NOTIFICATION_TO);
+      && result.result.queued.includes(notificationRecipient);
 
     if (response.ok && result.success === true && (delivered || queued)) {
       notificationStatus = "sent";
